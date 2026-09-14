@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>具身智能机器人传感器技术全景手册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F6F7F5; --panel:#FFFFFF; --panel-2:#FBFBFA;
+  --ink:#14181C; --ink-soft:#5B6470; --ink-faint:#93999E;
+  --line:rgba(20,24,28,0.10); --line-2:rgba(20,24,28,0.06);
+  --sidebar:#10151A; --sidebar-text:#C9CFD6; --sidebar-faint:#6E7680;
+  --mono-accent:#2E7D5B;
+  --dep-bg:#E4F3E9; --dep-tx:#1F6B41;
+  --par-bg:#FBEFDA; --par-tx:#8A5A0F;
+  --res-bg:#EEEDEA; --res-tx:#5B5750;
+  --radius:14px; --radius-sm:9px;
+}
+body{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+.disp{font-family:'Space Grotesk',sans-serif}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* ---------- Sidebar ---------- */
+.sidebar{position:fixed;top:0;left:0;width:264px;height:100vh;background:var(--sidebar);color:var(--sidebar-text);overflow-y:auto;padding:22px 16px 20px;z-index:50}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:3px}
+.brand{padding:0 6px 16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:16px}
+.brand-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mono-accent);letter-spacing:.12em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.brand-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--mono-accent);box-shadow:0 0 0 3px rgba(46,125,91,0.25)}
+.brand-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:#fff;line-height:1.35}
+.brand-sub{font-size:11px;color:var(--sidebar-faint);margin-top:6px;line-height:1.55}
+.stat-row{display:flex;gap:8px;padding:14px 6px 4px}
+.stat{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:8px 6px;text-align:center}
+.stat-n{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:#fff}
+.stat-l{font-size:9px;color:var(--sidebar-faint);margin-top:2px;letter-spacing:.03em}
+.navlabel{font-size:10px;color:var(--sidebar-faint);letter-spacing:.1em;text-transform:uppercase;margin:16px 6px 8px}
+.navitem{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--sidebar-text);font-size:12.5px;transition:background .15s;cursor:pointer}
+.navitem:hover{background:rgba(255,255,255,0.06)}
+.navitem.active{background:rgba(255,255,255,0.09)}
+.navdot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.navcount{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--sidebar-faint)}
+.legend{margin-top:18px;padding:10px 8px;border-top:1px solid rgba(255,255,255,0.08)}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--sidebar-faint);margin-bottom:5px}
+.leg-sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ---------- Main ---------- */
+.main{margin-left:264px;padding:38px 44px 90px;max-width:980px}
+.hero{padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.hero-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mono-accent);letter-spacing:.1em;margin-bottom:10px}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+.hero p{font-size:14.5px;color:var(--ink-soft);max-width:680px;line-height:1.75}
+.hero-scope{margin-top:16px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 15px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+.hero-scope b{color:var(--ink);font-weight:600}
+
+.cat-section{margin-bottom:46px;scroll-margin-top:20px}
+.cat-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.cat-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-h-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600}
+.cat-h-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint)}
+.cat-h-desc{font-size:13px;color:var(--ink-soft);margin:6px 0 18px;padding-left:50px;line-height:1.7}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 20px 14px;border-bottom:1px solid var(--line-2)}
+.card-id{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);letter-spacing:.04em;margin-bottom:5px}
+.card-name{font-family:'Space Grotesk',sans-serif;font-size:16.5px;font-weight:600;color:var(--ink)}
+.card-sum{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.55}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;letter-spacing:.02em}
+.b-dep{background:var(--dep-bg);color:var(--dep-tx)}
+.b-par{background:var(--par-bg);color:var(--par-tx)}
+.b-res{background:var(--res-bg);color:var(--res-tx)}
+
+.card-body{padding:15px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.field{padding:11px 0;border-top:1px dashed var(--line)}
+.field.full{grid-column:1 / -1}
+.field:nth-child(1),.field:nth-child(2){border-top:none;padding-top:2px}
+.f-label{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+.f-label i{font-size:13px}
+.f-text{font-size:12.5px;color:var(--ink);line-height:1.7}
+.f-list{list-style:none}
+.f-list li{font-size:12.5px;color:var(--ink);line-height:1.65;padding-left:13px;position:relative;margin-bottom:3px}
+.f-list li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--dot,#B7BCC1)}
+.f-list.dev li::before{background:#C0501F}
+.f-list.app li::before{background:#8A5A0F}
+.f-list.fn li::before{background:#3F7D1E}
+.f-list.role li::before{background:#1D6FB8}
+.ex-row{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--ink-soft);line-height:1.6}
+.ex-row i{font-size:14px;margin-top:2px;color:var(--ink-faint);flex-shrink:0}
+em{font-style:italic;color:var(--ink-soft)}
+
+@media (max-width:900px){
+  .sidebar{position:static;width:100%;height:auto;padding:16px}
+  .main{margin-left:0;padding:24px 18px 70px}
+  .card-body{grid-template-columns:1fr}
+  .field:nth-child(2){border-top:1px dashed var(--line);padding-top:11px}
+  .cat-h-desc{padding-left:0}
+}
+</style>
+</head>
+<body>
+
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden">具身智能机器人传感器技术全景手册：视觉、听觉、触觉力觉、生理感知、接近雷达、惯性运动位置、环境、嗅觉、电气健康监测九大类共49种传感器的原理、功能、具身智能应用、开发难点与应用难点详解</h1>
+
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-tag">SENSOR-REF · v1.0</div>
+    <div class="brand-title">具身智能机器人<br>传感器技术全景手册</div>
+    <div class="brand-sub">面向整机研发项目经理（PM）的传感器技术参考文档 · 2026.07</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-n" id="statCat">9</div><div class="stat-l">大类</div></div>
+    <div class="stat"><div class="stat-n" id="statSen">--</div><div class="stat-l">传感器种类</div></div>
+    <div class="stat"><div class="stat-n">6</div><div class="stat-l">维度/项</div></div>
+  </div>
+  <div class="navlabel">传感器大类导航</div>
+  <div id="navlist"></div>
+  <div class="legend">
+    <div class="navlabel" style="margin:0 0 8px">部署成熟度图例</div>
+    <div class="leg-item"><span class="leg-sw" style="background:#1F6B41"></span>已成熟部署 — 消费级产品广泛使用</div>
+    <div class="leg-item"><span class="leg-sw" style="background:#8A5A0F"></span>部分产品部署 — 中高端产品选配</div>
+    <div class="leg-item"><span class="leg-sw" style="background:#5B5750"></span>探索/研究阶段 — 尚未消费级量产</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="hero">
+    <div class="hero-eyebrow">具身智能 · SENSOR TAXONOMY</div>
+    <h1>具身智能机器人传感器技术全景手册</h1>
+    <p>本手册系统梳理具身智能机器人（<em>Embodied AI，具身智能——即通过物理实体与真实环境交互、而非仅在数字空间运行的人工智能系统</em>）所涉及的全部传感器类别，覆盖 AI 陪伴机器人、人形机器人、服务机器人、协作机械臂等多种产品形态的感知需求，而非局限于单一陪伴场景。</p>
+    <div class="hero-scope">
+      <b>阅读方式：</b>左侧导航按传感器大类跳转；每种传感器包含<b>工作原理、核心功能、具身智能中的具体作用、开发难点、应用难点、代表性方案与成熟度</b>六个维度，帮助从整机 <b>PM（Project Manager，项目经理）</b> 视角快速定位技术边界、风险点与供应链选型依据。
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+</div>
+
+<script>
+/* =========================================================
+   DATA: 9 categories × sensors
+   fields: id, name, sum, st(dep/par/res),
+           pr(原理), fn[](功能), role[](具身智能应用),
+           dev[](开发难点), app[](应用难点), ex(代表方案)
+   ========================================================= */
+const CATS=[
+{id:'vis',name:'视觉传感器',en:'Vision',icon:'ti-eye',acc:'#1D6FB8',bg:'#E8F2FB',
+ desc:'机器人获取外部世界结构、身份与动态信息的主通道，覆盖被动成像、主动深度感知与新兴高速视觉三个层次。'},
+{id:'aud',name:'听觉传感器',en:'Auditory',icon:'ti-microphone',acc:'#5A4FCF',bg:'#EFEDFC',
+ desc:'语音交互与声学环境感知的输入层，核心矛盾是远场拾音精度与家庭/工业嘈杂环境噪声之间的博弈。'},
+{id:'tac',name:'触觉与力觉传感器',en:'Tactile &amp; Force',icon:'ti-hand',acc:'#0E7A5C',bg:'#E2F5EC',
+ desc:'机器人"感知接触"的物理层，从简单触摸检测到六维力反馈、足底压力分布，是精密操作与双足平衡的关键闭环。'},
+{id:'phy',name:'生理感知传感器',en:'Physiological',icon:'ti-activity',acc:'#B04A2A',bg:'#FBEBE3',
+ desc:'面向健康监护、陪护与情绪量化场景的生命体征感知层，在通用具身智能中权重较低，但在养老/医疗机器人中不可或缺。'},
+{id:'prx',name:'接近/雷达传感器',en:'Proximity / Radar',icon:'ti-radio',acc:'#A9701A',bg:'#FBEEDC',
+ desc:'近场安全防护与非接触测距的感知层，毫米波雷达是唯一可实现"无感知"生命体征检测的方案，代表下一代感知方向。'},
+{id:'imu',name:'惯性/运动/位置传感器',en:'Inertial / Motion / Position',icon:'ti-rotate-clockwise',acc:'#3F7D1E',bg:'#EBF3E2',
+ desc:'机器人姿态、运动与空间定位的"本体感觉"层，是双足/多足动态平衡控制与室内外定位导航的感知神经中枢。'},
+{id:'env',name:'环境传感器',en:'Environmental',icon:'ti-thermometer',acc:'#5C6470',bg:'#EEEFF1',
+ desc:'室内空气与气候环境的被动感知层，成本最低、成熟度最高，是机器人作为"移动环境感知节点"的基础能力。'},
+{id:'olf',name:'嗅觉传感器',en:'Olfactory',icon:'ti-wind',acc:'#B23368',bg:'#FBE7EF',
+ desc:'目前最不成熟但潜力独特的感知维度，涉及气体安全预警与前沿的健康气味识别，量产瓶颈显著。'},
+{id:'ele',name:'电气/健康监测传感器',en:'Electrical &amp; Health Monitoring',icon:'ti-bolt',acc:'#7A5209',bg:'#F5EDDD',
+ desc:'机器人自身"体感"层——监测电机负载与电池健康，是低成本力感知替代方案与运行安全的最后一道电子防线。'},
+];
+
+const D={
+vis:[
+{id:'SEN-VIS-01',name:'RGB 彩色摄像头',sum:'基于可见光成像的基础视觉模块，是绝大多数机器人视觉感知系统的入口传感器',st:'dep',
+ pr:'CMOS（<em>Complementary Metal-Oxide-Semiconductor，互补金属氧化物半导体</em>）感光芯片捕捉 380–700nm 可见光波段，经 Bayer 滤色阵列分离 R/G/B 三通道信号，输出彩色图像流，帧率通常 30–120fps。',
+ fn:['彩色图像实时采集','是绝大多数计算机视觉算法（检测/识别/分割）的基础数据来源','成本最低，供应链最成熟'],
+ role:['人脸识别与身份确认，触发个性化交互或权限判断','物体检测与识别：抓取目标定位、障碍物分类、场景理解的第一层输入','人体姿态估计：判断用户/操作对象的姿态、动作意图','表情/情绪分析：陪伴机器人情感感知的主入口'],
+ dev:['强依赖光照条件，逆光/低照度场景下检测精度大幅下降','缺乏深度信息，需与深度摄像头或双目方案组合才能获得完整空间感知'],
+ app:['室外强光/阴影交替场景下动态曝光调节难度大','隐私合规压力：家庭场景持续视频采集涉及数据留存与用户告知义务'],
+ ex:'Lovot 双目 RGB，工业协作机械臂标配视觉引导（<em>Vision Guided Robotics，视觉引导机器人技术</em>）方案，几乎所有商用机器人产品的标配传感器'},
+
+{id:'SEN-VIS-02',name:'近红外摄像头（NIR）',sum:'NIR（<em>Near Infrared，近红外</em>）波段主动照明成像，实现不受可见光条件限制的全天候视觉方案',st:'dep',
+ pr:'主动发射 850nm 或 940nm 近红外光照明，专用 NIR 滤光 CMOS 传感器仅接收该波段反射光，成像过程完全不受可见光照明变化干扰。',
+ fn:['低光/无光环境下持续成像','不受可见光照明条件（开灯/关灯）影响','常与结构光/点阵投影仪配合实现 3D 感知'],
+ role:['夜间/暗光场景下的人体检测与安全监护（如养老陪护机器人夜间巡查）','人脸活体检测：配合 RGB 双模识别，防止照片/视频欺骗攻击','工业场景中无光照或强逆光环境下的目标识别补充方案'],
+ dev:['940nm 抗日光干扰能力优于 850nm，但成本和功耗更高，选型需权衡场景光照条件','红外主动光源存在人眼安全等级（Class 1）限制，功率不能无限提升'],
+ app:['室外日光中红外背景辐射会降低信噪比，实际有效距离常低于实验室指标','长期主动发光存在额外功耗，对移动机器人续航有一定影响'],
+ ex:'苹果 TrueDepth（NIR + 点阵投影仪方案），多款养老监护机器人及门禁人脸识别设备内置 NIR 模块'},
+
+{id:'SEN-VIS-03',name:'热成像相机（LWIR）',sum:'LWIR（<em>Long-Wave Infrared，长波红外</em>）被动热辐射成像，体表温度场可视化的无接触感知方案',st:'par',
+ pr:'非制冷氧化钒（VOx）焦平面阵列探测 8–14μm 热辐射能量，转换为温度分布图像（精度约 ±0.1℃），完全被动感知，无需任何主动照明。',
+ fn:['体表温度分布成像','完全不依赖环境光，具备真正的暗视能力','可透过薄织物感知人体热信号'],
+ role:['体温异常自动预警，触发健康关怀或医疗转介流程','情绪/应激状态的生理线索捕捉：面部血流分布变化与紧张、焦虑情绪存在相关性','工业场景中的设备/电机过热预警，属于跨领域通用的安全巡检能力'],
+ dev:['消费级热成像模块分辨率普遍偏低（如 160×120），细节表现有限','成本仍显著高于普通 RGB/NIR 摄像头，制约大规模标配'],
+ app:['需与 RGB/深度摄像头融合使用才能定位"谁"发热，单独使用信息量有限','环境温度、玻璃/织物遮挡都会造成读数偏差，需现场校准'],
+ ex:'FLIR Lepton 3.5 模块（消费级），疫情期间广泛部署的非接触测温通道机器人，部分高端养老机器人'},
+
+{id:'SEN-VIS-04',name:'广角/鱼眼摄像头',sum:'视场角 ≥120° 的超宽视野方案，以更少数量摄像头实现空间感知最大化覆盖',st:'dep',
+ pr:'超短焦距镜头通过强烈的桶形畸变换取 120°–220° 超宽视角，需配合软件去畸变算法处理后才能还原可直接使用的图像。',
+ fn:['单摄像头覆盖更大空间范围，减少盲区','配合去畸变算法输出可用图像','结构简单、成本低廉'],
+ role:['底盘/腹部视觉：扫地机器人类产品在移动过程中的全景障碍物感知','服务机器人的周边环境全景监控与人员接近预警','多摄像头协同系统中作为"全局感知节点"，与窄视角高精度摄像头互补'],
+ dev:['图像畸变严重，直接用于精细识别（如人脸）前必须先做去畸变处理，增加计算开销'],
+ app:['画面边缘分辨率与畸变矫正后细节损失明显，远距离小目标识别精度受限'],
+ ex:'科沃斯扫地机器人系列鱼眼视觉方案，多款商场导览/迎宾服务机器人'},
+
+{id:'SEN-VIS-05',name:'结构光深度相机',sum:'主动投射编码红外点阵，实现近距离高精度三维（3D）重建的主力深度方案',st:'dep',
+ pr:'红外激光投射器发射编码点阵/条纹光，近红外摄像头拍摄被场景表面调制后的光图案，通过图案形变量逐像素计算深度值，近距精度可达 ±0.1mm@1m。',
+ fn:['近距精度极高','实时输出三维点云','对低纹理场景（如白墙）也能可靠建图'],
+ role:['高精度人脸/物体三维重建，为情感分析或精密识别提供比 2D 图像更丰富的特征','机械臂末端抓取的精准空间定位，尤其适合小物件、高精度插装类操作','人机安全距离的精确管控，避免机器人动作侵入用户个人空间'],
+ dev:['强阳光直射下红外点阵会被环境光淹没，导致深度失效','有效工作距离通常小于 3m，覆盖范围有限'],
+ app:['多台结构光设备同时工作时红外光图案会相互干扰（多机协同场景常见问题）','对透明/高反光物体（玻璃杯、金属件）深度测量存在系统性误差'],
+ ex:'苹果 TrueDepth（Face ID），Intel RealSense D400 系列，微软初代 Kinect'},
+
+{id:'SEN-VIS-06',name:'ToF 飞行时间相机',sum:'ToF（<em>Time of Flight，飞行时间</em>）光脉冲往返测距，中距离实时深度感知的主力方案',st:'dep',
+ pr:'940nm 调制红外光脉冲照射场景，精确测量光子往返飞行时间（纳秒级）逐像素计算深度，帧率可达 60–120fps，覆盖范围 0.1–10m。',
+ fn:['实时深度图，动态场景追踪无延迟','有效范围覆盖室内典型距离','相比结构光功耗和体积更具优势'],
+ role:['实时人体三维位置追踪，机器人持续掌握使用者/操作对象在空间中的精确位置','跌倒检测：人体快速跌落的深度变化特征可触发紧急呼救','非接触手势交互，以及移动机器人保持安全跟随距离的核心感知手段'],
+ dev:['多路径反射（多个物体表面反射叠加）会造成深度图边缘误差，尤其在角落场景'],
+ app:['强红外环境光（阳光）下信噪比下降，室外可用性弱于室内','与结构光需配合使用覆盖不同距离段，增加了整机的传感器种类和成本'],
+ ex:'iPhone 后置 LiDAR（本质为 ToF 原理），Infineon REAL3，多款智能门锁/门铃内置 ToF 模组'},
+
+{id:'SEN-VIS-07',name:'双目立体摄像头',sum:'双镜头视差三角测量，无需主动光源的被动深度感知方案',st:'dep',
+ pr:'两个固定基线间距的摄像头拍摄同一场景，通过计算同一特征点在两幅图像中的像素位移（视差）并结合已知基线距离，三角测量计算深度。',
+ fn:['无主动发射端，功耗与成本相对更低','有效范围较广，取决于基线设计','同时输出彩色图像和深度图'],
+ role:['中远距离人体/目标追踪，适合较大空间中的跟随与导航场景','低功耗室内 SLAM（<em>Simultaneous Localization and Mapping，即时定位与地图构建</em>）建图方案','成本敏感型产品的深度感知首选，尤其量产型入门机器人'],
+ dev:['需要场景具备足够纹理特征，白墙、纯色地面等低纹理区域深度估计不准确或缺失'],
+ app:['基线越大远距精度越高，但近距离盲区也随之扩大，需要针对使用场景精细设计基线长度'],
+ ex:'ZED Stereo Camera，Intel RealSense D435（双目模式），多款农业/巡检机器人'},
+
+{id:'SEN-VIS-08',name:'事件相机（DVS）',sum:'DVS（<em>Dynamic Vision Sensor，动态视觉传感器</em>）逐像素异步事件输出，微秒级延迟的革新性视觉方案',st:'res',
+ pr:'每个像素独立监测局部亮度变化，超过阈值时异步输出事件（时间戳、坐标、极性），静止区域完全不产生数据，与传统逐帧成像原理根本不同。',
+ fn:['时间分辨率达微秒级，远超传统帧相机','高动态范围，明暗反差极大场景仍可成像','功耗极低（仅动态区域产生数据），且无运动模糊'],
+ role:['高速动作/手势识别，延迟低于 1 毫秒，适合快速交互或高速抓取场景','机器人跌倒等突发事件的瞬时运动模式捕捉','高速工业分拣场景中对快速移动目标的追踪，具备帧相机难以实现的时效性'],
+ dev:['输出为稀疏异步事件流而非标准图像帧，与主流深度学习视觉模型不兼容，需要专用神经网络架构（如脉冲神经网络）'],
+ app:['消费级产品尚未规模化集成，成熟的开发工具链和算法生态仍在建设中，人才和方案供应商稀缺'],
+ ex:'iniVation DAVIS346，Prophesee EVK4；目前主要用于研究机构与高端机器人研究平台'},
+
+{id:'SEN-VIS-09',name:'固态/机械式 LiDAR',sum:'LiDAR（<em>Light Detection and Ranging，激光雷达</em>）三维点云扫描，室内外精确导航与建图的高精度空间感知核心',st:'par',
+ pr:'机械式方案通过旋转激光发射/接收组合实现 360° 扫描；固态式方案通过 MEMS（<em>Micro-Electro-Mechanical Systems，微机电系统</em>）微镜偏转激光，无旋转部件，测距精度可达厘米级。',
+ fn:['高精度三维点云，采样密度高','不受颜色、纹理和光照条件影响','探测范围远，可覆盖整个室内/室外空间'],
+ role:['移动机器人自主导航的核心传感器，尤其在复杂动态环境中不可替代','SLAM 同步定位与地图构建，是机器人自主移动能力的地基技术','细小障碍物（椅腿、台阶、低矮物体）的实时检测，是安全导航的关键补充'],
+ dev:['机械式方案存在旋转部件磨损，长期可靠性和寿命是工程难点；固态式虽可靠性更高但价格和量产工艺尚未完全成熟'],
+ app:['体积、功耗与成本仍是消费级机器人集成的主要制约因素，中高端人形/服务机器人为主要应用群体'],
+ ex:'Livox Mid-360（低成本固态方案），Hesai XT16，宇树 G1/H1/R1 系列配套 LiDAR'},
+],
+
+aud:[
+{id:'SEN-AUD-01',name:'单体麦克风（全向/指向型）',sum:'最基础的语音采集方案，适合近场拾音或成本敏感型产品',st:'dep',
+ pr:'全向型基于压强式电容传感原理，对各方向声波灵敏度均等；指向型通过压差式传感结构实现方向性拾音，主动抑制来自特定方向的噪声。',
+ fn:['声音信号采集与电信号转换','全向型适合近场互动场景','指向型可抑制来自后方/侧方的部分环境噪声'],
+ role:['近场语音指令接收，适用于用户主动凑近设备说话的交互模式','低成本教育类/玩具类机器人的入门级语音方案'],
+ dev:['无法实现声源定位，噪声抑制能力有限，算法端补偿空间小'],
+ app:['家庭等嘈杂环境中远场识别率明显下降，实际可用场景受限于安静环境'],
+ ex:'简单 AI 玩具和教育机器人标配的低成本单麦方案'},
+
+{id:'SEN-AUD-02',name:'MEMS 麦克风',sum:'微机电系统麦克风，是构建麦克风阵列的基础物理单元',st:'dep',
+ pr:'硅基微机电（<em>MEMS</em>）工艺构成振动膜与背板电容传感器，声压变化引起电容量变化，经读出电路转换为 PDM（<em>Pulse Density Modulation，脉冲密度调制</em>）或 I²S 数字信号输出。',
+ fn:['SMD（<em>Surface-Mount Device，表面贴装器件</em>）封装，可直接焊接于 PCB','数字接口输出，无需模拟前端放大','出厂一致性校准精度高，适合阵列化精确排列'],
+ role:['作为麦克风阵列的基础构建单元，多支精确排列构成完整听觉系统','可嵌入机器人外壳任意结构位置（头部、关节等），灵活性高'],
+ dev:['单只 MEMS 拾音能力与单体麦克风相近，其真正价值在于低成本支持大规模阵列化集成'],
+ app:['尺寸极小导致信噪比天花板有限，高端场景仍需依赖阵列算法弥补单元器件的物理局限'],
+ ex:'Knowles SPH0641LM4H，TDK ICS-40638；集成于绝大多数智能音箱、AI 玩具及机器人产品'},
+
+{id:'SEN-AUD-03',name:'麦克风阵列',sum:'多支麦克风精确空间排列，实现声源定位、噪声分离与远场拾音的核心听觉系统',st:'dep',
+ pr:'4–8 支 MEMS 麦克风按圆形或线形精确排列，通过检测同一声源到达各麦克风的时间差（<em>TDOA，Time Difference of Arrival，到达时间差</em>）和相位差，运用波束成形算法实现定向拾音与声源方位估计（<em>DOA，Direction of Arrival，声源到达方向</em>）。',
+ fn:['声源方向定位','波束成形：聚焦目标方向，抑制其余方向噪声','盲源分离（<em>BSS，Blind Source Separation，盲源分离</em>）：从混合声音中分离出多个说话人','远场唤醒：数米外免提语音激活'],
+ role:['家庭/工业等复杂声学环境中的核心听觉方案，是远场语音交互的技术前提','实时消除背景噪声（电视声、机械噪声、餐具碰撞声等）','多人场景中定位正确的对话/指令来源','声纹特征提取，为说话人识别与情绪分析提供声学输入'],
+ dev:['阵列拓扑设计（麦克风数量、间距、排布形状）需要针对机器人外形和典型使用距离专门优化，通用方案效果打折','波束成形与降噪算法计算量较大，对嵌入式芯片算力有一定要求'],
+ app:['机器人自身电机、风扇等运动噪声会污染麦克风信号，需要额外的回声/自噪声消除算法（<em>AEC，Acoustic Echo Cancellation，声学回声消除</em>）'],
+ ex:'亚马逊 Echo（7 麦圆形阵列），科大讯飞 AIUI（6 麦阵列），科沃斯扫地机器人系列（4–6 麦）'},
+
+{id:'SEN-AUD-04',name:'骨传导麦克风',sum:'采集骨骼振动而非空气声波，对环境噪声天然免疫的特殊拾音方案',st:'res',
+ pr:'压电陶瓷传感器贴附于面部/颅骨结构，检测说话时骨骼与软组织的机械振动（200Hz–3kHz），不采集空气传播声波，因而对环境噪声具有天然抑制能力。',
+ fn:['彻底免疫空气传播的环境噪声','专门采集说话者自身声音，天然实现说话人分离','可在极端噪声甚至水下等特殊环境工作'],
+ role:['嘈杂公共场所（工厂车间、商场）中的稳定语音拾取，是麦克风阵列的重要补充方案','需要物理接触交互的场景（用户握持/佩戴设备）中的拾音方案'],
+ dev:['必须与用户皮肤保持接触才能工作，与无接触陪伴机器人的产品形态天然冲突，限制了应用范围'],
+ app:['目前主要停留在可穿戴设备和特定行业场景，尚未成为通用具身智能机器人的标配方案'],
+ ex:'骨传导通话耳机方案的迁移应用，军事通信设备，学术研究中的可穿戴情绪感知系统'},
+
+{id:'SEN-AUD-05',name:'超声波传感器',sum:'20kHz 以上声波测距，近场障碍物检测与人体接近感知的低成本标配方案',st:'dep',
+ pr:'压电陶瓷发射超声波脉冲（20–200kHz），接收器测量回波返回时间，结合声速换算距离，典型精度可达厘米级。',
+ fn:['低成本近场测距','不受颜色、光照条件影响','全向或定向配置灵活可调'],
+ role:['近距碰撞防护：检测低矮障碍物（如儿童腿部、宠物、家具边角）','人体接近唤醒，降低主摄像头持续运行的功耗','充电底座自动对接的辅助定位手段'],
+ dev:['对特定材质（深色吸声材料、尖锐倾斜表面）存在漏检或反射角度误判风险'],
+ app:['软质织物遮挡（如窗帘、毛毯）会显著干扰测距精度，需要结合其他传感器交叉验证'],
+ ex:'HC-SR04（超低成本方案），MaxBotix MB7389（工业级精度），科沃斯扫地机器人底盘广泛配置'},
+],
+
+tac:[
+{id:'SEN-TAC-01',name:'电容式触摸传感器',sum:'检测手指接触引起的电容变化，实现精确触控位置感知',st:'dep',
+ pr:'透明导电电极形成电容场，手指（导电体）接触时改变局部电容值，多电极阵列配合扫描算法实现多点触控位置检测，无需施加压力即可触发。',
+ fn:['精确触控位置检测','支持多点触控','轻触即响应，抗污渍表面'],
+ role:['外壳触摸感知：检测用户在头部、背部、手臂等不同部位的触摸并触发差异化响应','人机交互界面：机器人显示屏/操作面板的触控输入','安全触发开关：紧急停止等需要人工确认动作的隐藏式触控按键'],
+ dev:['只能判断"有无接触"和"接触位置"，无法直接感知接触力度大小，需配合压力传感器补齐力觉维度'],
+ app:['手套/湿手等非裸露皮肤直接接触场景下灵敏度显著下降，室外/工业场景适用性受限'],
+ ex:'Lovot 全身分布式触摸感知方案，绝大多数带屏机器人的屏幕触控模组'},
+
+{id:'SEN-TAC-02',name:'压阻式压力传感器',sum:'通过受力后电阻变化检测接触力大小，实现力度量化感知',st:'dep',
+ pr:'敏感材料（导电橡胶、碳粒填充聚合物）受压后内部导电粒子接触面积增加，宏观导电率上升、电阻下降，通过测量电阻变化量化受力大小。',
+ fn:['接触力大小连续量化','薄膜型可弯曲，适合集成于曲面外壳','成本低，适合规模化应用'],
+ role:['握手/抓取力度控制：人形机器人握手或抓取物体时的力反馈，避免用力过大伤及物体或用户','拥抱/触摸力度感知：区分轻抚与紧握，触发差异化情感响应','冲击力检测：作为摔倒确认的辅助验证信号'],
+ dev:['存在蠕变现象（长期持续受力后读数会漂移），更适合短时接触检测而非持续静态力测量'],
+ app:['薄膜型压阻传感器耐久性和重复受力后的一致性仍需长期验证，工业场景对寿命要求更高'],
+ ex:'Tekscan FlexiForce 系列，Interlink FSR（<em>Force Sensing Resistor，力敏电阻</em>），Lovot 机身受力感知系统'},
+
+{id:'SEN-TAC-03',name:'压电式传感器',sum:'压电效应实现机械振动的双向转换，兼具感知输入与触觉反馈输出功能',st:'dep',
+ pr:'PVDF（<em>Polyvinylidene Fluoride，聚偏氟乙烯</em>）或 PZT（<em>Lead Zirconate Titanate，锆钛酸铅</em>）压电材料受机械应力时产生电荷（正压电效应）；反向施加电压则使其振动输出（逆压电效应），同一元件可双向使用。',
+ fn:['高频振动/冲击的精确检测','可同时作为感知输入元件和振动反馈输出元件','适合快速变化的动态力检测'],
+ role:['轻拍/敲击手势检测，用于节奏互动等游戏化交互场景','跌落/撞击的瞬时冲击预警','振动触觉反馈输出：模拟"心跳感"或情绪共鸣振动，是营造陪伴产品生命感的关键细节'],
+ dev:['压电材料在低频、持续静态力场景下响应特性不佳，只适合捕捉动态/瞬态信号，需与压阻类传感器互补'],
+ app:['作为反馈输出元件使用时，振动模式的用户体验设计（强度、频率、节律）需要大量迭代打磨才能达到"自然"效果'],
+ ex:'PVDF 薄膜压电传感器方案，Lovot 心跳触感设计，iPhone Taptic Engine（同类振动反馈原理的跨行业迁移）'},
+
+{id:'SEN-TAC-04',name:'柔性电子皮肤（e-Skin）',sum:'e-Skin（<em>Electronic Skin，电子皮肤</em>）大面积分布式柔性触觉阵列，赋予机器人全身触觉感知能力的前沿方案',st:'res',
+ pr:'超薄柔性基底（PET 薄膜或 PDMS 硅橡胶）上集成压阻/电容/压电传感单元阵列，可贴合任意曲面，通过逐点扫描读取信号实现全身触觉地图重建。',
+ fn:['大面积覆盖，可达整机外壳全覆盖','分辨率可精确到具体接触位置','可区分点接触、面接触与滑动方向'],
+ role:['全身触觉体验的核心载体，感知抚摸方向、力度分布并触发差异化情感反馈','工业协作机械臂的表面安全层：全身皆可感知碰撞，第一时间触发保护性停止','人形机器人皮肤级触觉是实现精细全身接触交互的终极形态'],
+ dev:['大规模布线与信号读出的工程复杂度极高，柔性电路的耐久性（反复弯折后的可靠性）仍是量产难题'],
+ app:['当前量产成本极高，是所有传感器类别中最难商业化落地的一类，制约了其在中低端产品上的普及'],
+ ex:'Groove X Lovot（全球最成功的量产案例），Stanford Zhenan Bao Lab、MIT CSAIL 等前沿机器人皮肤研究项目'},
+
+{id:'SEN-TAC-05',name:'关节力矩传感器',sum:'精确测量关节轴处受力力矩，实现安全柔顺人机交互的核心传感器',st:'par',
+ pr:'应变片黏贴于关节轴特定截面，外部力矩施加时截面发生微形变，应变片电阻变化经惠斯通电桥放大后测量输出，典型分辨率可达 0.1N·m。',
+ fn:['精确测量关节所受外部力矩','实现"顺应性控制"——外力施加时机器人可柔顺退让而非刚性抵抗','与电机编码器融合，实现完整的力位混合控制'],
+ role:['安全人机交互的核心保障：意外碰撞或用户主动推动时机器人可柔顺响应，避免伤人','精细抓取力控制：既不损坏脆弱物体，也不会因夹持力不足导致物品滑落','协作机械臂（<em>Cobot，Collaborative Robot，协作机器人</em>）作业中不可或缺的安全传感器'],
+ dev:['每个关节都需要独立配置，人形机器人整机需要 12–30 个力矩传感器，整体成本与线束/信号处理复杂度显著上升'],
+ app:['长期使用中存在零点漂移和温度敏感问题，需要定期重新标定，否则控制精度会逐步下降'],
+ ex:'宇树 G1/H1（各关节均配置力矩传感器），ATI Mini45（科研级标杆），智元机器人 QDD（<em>Quasi-Direct Drive，准直驱</em>）关节内置力矩感知'},
+
+{id:'SEN-TAC-06',name:'滑觉/振动传感器',sum:'检测物体在接触面上的相对滑动趋势，是防止抓取物品滑落的关键补充感知',st:'res',
+ pr:'压电或摩擦电原理检测接触面相对运动产生的切向力/微振动，或通过光学方式检测接触点的微小位移，响应速度需先于实际滑落发生。',
+ fn:['检测接触面相对滑动趋势，响应速度快于肉眼可见的滑落过程','可辅助感知物体表面材质特征','与压力传感器配合构成更完整的触觉感知闭环'],
+ role:['安全递物/抓取场景中动态调整夹持力，防止物品在移动过程中滑脱','材质辨识辅助信息，帮助机器人判断抓取对象的属性（光滑/粗糙/湿润）'],
+ dev:['技术尚处于科研到早期工业化过渡阶段，缺乏标准化的消费级方案，人手指尖同时具备压觉、温觉、滑觉的集成感知目前仍难以完全复现'],
+ app:['与压力、位置传感器的多信号融合算法复杂度高，实时性要求严苛（需先于滑落完成检测与响应）'],
+ ex:'BioTac 仿生触觉指尖（科研级），SynTouch 触觉传感器；消费级机器人尚未广泛应用'},
+
+{id:'SEN-TAC-07',name:'六维力/力矩传感器',sum:'安装于机械臂末端，同时测量三轴力与三轴力矩共六个自由度（DOF, Degrees of Freedom，自由度）的高精度力反馈方案',st:'par',
+ pr:'应变片或电容结构检测末端执行器所受的全维度合力信息，通过 6×6 耦合矩阵解耦运算，分离出独立的三轴力和三轴力矩分量。',
+ fn:['精确感知抓取/接触时的全维度受力分布','可分辨切向力与法向力','高刷新率力反馈，满足实时控制闭环需求'],
+ role:['精密装配/插孔等接触密集型操作任务的核心闭环反馈信号（如插 USB、拧螺丝）','人机协作时探测意外碰撞力矩，触发安全停止机制','柔顺装配控制算法（力控 + 位控混合）的直接输入源'],
+ dev:['高精度产品价格昂贵，且需要与运动控制算法紧耦合联调，标定过程涉及复杂的多轴耦合矩阵解耦'],
+ app:['长期使用存在零点漂移，且对温度变化敏感，需要额外的温度补偿算法；安装于机械臂末端会增加重量并可能影响有效负载能力'],
+ ex:'ATI Nano17/Mini45（科研级标杆），Bota Systems SensONE（工业级），人形机器人手腕关节已逐步集成'},
+
+{id:'SEN-TAC-08',name:'足底压力传感器',sum:'双足机器人脚底分布式压力测量，是动态平衡控制不可或缺的关键反馈',st:'par',
+ pr:'在足底分布式布置压阻或压电传感单元（通常 4–8 个测点），实时测量各区域压力分布，据此计算零力矩点（<em>ZMP，Zero Moment Point，零力矩点</em>）和压力中心（<em>CoP，Center of Pressure，压力中心</em>）位置。',
+ fn:['足底压力中心实时定位','判断足部是否完全触地或离地','步态相位检测'],
+ role:['双足人形机器人动态平衡控制的关键反馈信号，直接输入 ZMP 控制算法防止跌倒','判断不同地面材质（硬地、软垫、斜坡）的接触特性，辅助步态规划调整'],
+ dev:['足底空间狭小，难以布置多点传感器阵列；机器人自身重量导致的高压力（可超过 500N）对传感器耐久性提出较高要求'],
+ app:['崎岖不平、沙石等复杂地形下信号噪声较大，容易造成平衡控制算法误判，是双足机器人室外落地的主要挑战之一'],
+ ex:'波士顿动力 Atlas，宇树 H1/G1 足部传感方案，本田 ASIMO 早期足底传感器设计'},
+],
+
+phy:[
+{id:'SEN-PHY-01',name:'PPG 光电容积脉搏波传感器',sum:'PPG（<em>Photoplethysmography，光电容积脉搏波</em>）光学检测皮下血液容积变化推算心率，是情绪与健康监测的核心生理传感器',st:'par',
+ pr:'绿光或红/红外 LED 照射皮肤，光电探测器接收穿透/反射光；心跳时血管容积变化改变光吸收量，形成 PPG 波形，从中提取心率（HR）和心率变异性（<em>HRV，Heart Rate Variability，心率变异性</em>）。',
+ fn:['心率检测','HRV 心率变异性分析，反映自主神经张力和情绪状态','血流量变化可辅助推断情绪唤醒度'],
+ role:['情绪客观量化：为情感 AI 提供比面部表情更难以伪装的生理信号输入','养老陪护场景中的持续心率监测，异常波动可触发家属预警','睡眠质量评估：配合呼吸信号分析睡眠阶段'],
+ dev:['接触式方案需要机器人与用户建立物理接触，与"非接触陪伴"的产品形态存在天然张力','无接触方案（rPPG，remote PPG）精度和抗运动干扰能力仍明显弱于接触式'],
+ app:['运动状态下信号质量显著下降，深肤色用户在特定光源方案下测量精度存在系统性偏差'],
+ ex:'Apple Watch 心率模块，华为手环 PPG 方案，ElliQ 健康监测版（腕带 PPG）'},
+
+{id:'SEN-PHY-02',name:'皮肤电导（GSR/EDA）',sum:'GSR（<em>Galvanic Skin Response，皮肤电反应</em>）/EDA（<em>Electrodermal Activity，皮肤电活动</em>）测量出汗引起的导电性变化，是情绪唤醒度最敏感的生理客观指标',st:'res',
+ pr:'情绪激动时交感神经激活汗腺，皮肤表面导电率上升。通过两个皮肤电极施加微弱电压测量皮肤电阻/电导率变化。',
+ fn:['情绪唤醒度的最敏感生理指标之一','响应速度快，通常早于面部表情变化','难以主观控制，客观性优于表情类信号'],
+ role:['情绪客观量化，与摄像头表情分析融合构建更完整的多模态情感模型','压力/焦虑状态监测，作为触发减压互动（如呼吸引导）的判断依据'],
+ dev:['EDA 只能检测唤醒度强弱，无法区分情绪的正负效价（兴奋和恐惧都会使 EDA 升高），必须与其他模态融合才能给出完整判断'],
+ app:['必须依赖皮肤电极接触，限制了在无接触交互场景中的可用性；日常佩戴的舒适性和用户接受度也是现实障碍'],
+ ex:'Empatica E4 腕带（科研级 EDA+PPG 组合），MoodMetric 戒指等科研/医疗辅助产品'},
+
+{id:'SEN-PHY-03',name:'血氧饱和度（SpO₂）',sum:'SpO₂（<em>Saturation of Peripheral Oxygen，外周血氧饱和度</em>）检测动脉血液氧合水平，是慢性病人群守护的关键生命体征传感器',st:'par',
+ pr:'利用氧合血红蛋白与脱氧血红蛋白在红光（660nm）和近红外光（940nm）吸光系数的差异，通过双波长 PPG 比值计算血氧饱和度。',
+ fn:['动脉血氧饱和度检测','通常与心率同步测量（多与 PPG 共用模块）','呼吸功能的间接评估指标'],
+ role:['慢性呼吸/心脏疾病用户的持续守护，异常值触发家属或医疗端预警','睡眠呼吸暂停等异常事件的辅助识别'],
+ dev:['无接触方案（rSpO₂）目前精度仍不足以支撑临床级应用，主要停留在趋势参考层面'],
+ app:['接触式方案在不同肤色人群中存在已被行业关注的系统性精度偏差问题，需要算法层面的公平性优化'],
+ ex:'Apple Watch/华为 GT 系列 SpO₂ 模块，专业医疗级血氧模块'},
+
+{id:'SEN-PHY-04',name:'呼吸传感器',sum:'监测呼吸频率和深度，覆盖睡眠质量评估到压力管理的多场景健康感知',st:'par',
+ pr:'实现路径包括胸带应变式（呼吸时拉伸改变电阻）、热感式（鼻腔气流温度周期变化）、加速度计式（胸部起伏周期加速度），以及无接触的毫米波雷达式（检测微小胸廓运动）。',
+ fn:['呼吸频率检测','呼吸深度和规律性分析','呼吸模式识别（腹式/胸式）'],
+ role:['睡眠质量监测的关键输入指标','压力/放松状态评估，配合皮肤电信号提高判断准确率'],
+ dev:['接触式方案舒适性和依从性问题突出；无接触毫米波方案精度依赖算法成熟度和环境干扰控制'],
+ app:['多人同室场景下，无接触雷达方案容易出现目标混淆，需要额外的空间分割算法'],
+ ex:'雷达式呼吸检测是陪伴/养老机器人的理想演进方向，详见接近/雷达传感器类别中的毫米波雷达条目'},
+
+{id:'SEN-PHY-05',name:'非接触红外测温模块',sum:'快速非接触体表温度筛查的轻量化方案',st:'par',
+ pr:'热感传感器（硅基热电堆阵列）检测目标发出的长波红外热辐射，依据热辐射定律换算表面温度，测量距离通常为数厘米，响应时间小于 1 秒。',
+ fn:['体温快速检测','完全非接触','低成本、响应速度快'],
+ role:['被动体温筛查，用户靠近机器人时自动检测异常体温并触发关怀提醒','老年/儿童日常体温基线监测，偏离基线触发预警'],
+ dev:['测量距离和角度对读数精度影响较大，需要严格的使用规范设计（提示用户保持特定距离）'],
+ app:['额温与核心体温存在系统性偏差，且受环境温度显著影响，只能作为初筛工具，不能替代医疗级测量'],
+ ex:'MLX90614（应用最广泛的红外测温芯片），疫情期间大量部署的非接触测温机器人'},
+],
+
+prx:[
+{id:'SEN-PRX-01',name:'红外接近传感器',sum:'红外反射测距，低成本人体/障碍物存在检测的基础近场感知方案',st:'dep',
+ pr:'红外 LED 发射红外光，光电二极管检测目标反射光强度，判断有无物体或估算大致距离，数字输出型仅给出"有/无"二值信号。',
+ fn:['近场有无检测或粗略距离估算','成本极低','硬件直接输出，无需复杂算法'],
+ role:['人体接近唤醒，机器人自动退出待机状态','移动过程中的最后一道近场安全防线','简单悬停手势的识别输入'],
+ dev:['对深色/暗色物体存在漏检风险（反射光弱），也容易受强光环境干扰'],
+ app:['无法区分具体是什么物体接近，仅能感知"有/无"，复杂场景需要升级至超声波或 ToF 类方案'],
+ ex:'Sharp GP2Y0A21（模拟距离型），HC-SR501（红外运动感应），科沃斯扫地机器人悬崖检测传感器'},
+
+{id:'SEN-PRX-02',name:'毫米波雷达',sum:'FMCW（<em>Frequency Modulated Continuous Wave，调频连续波</em>）雷达技术实现非接触测距、测速和生命体征检测，是具身智能机器人最具潜力的新型感知方案之一',st:'par',
+ pr:'调频连续波雷达发射毫米波（常见 24/60/77GHz），通过测量发射波与反射波的频差计算距离、多普勒频移计算速度，可同时检测多目标；60GHz 频段还可检测毫米级微小位移（如胸廓起伏）。',
+ fn:['非接触检测距离、速度、角度','可穿透薄墙/织物工作，不受光照影响','60GHz 频段可实现非接触心率/呼吸检测'],
+ role:['低功耗人体存在感知，作为系统级低功耗唤醒的判断信号','非接触生命体征监测，是养老陪护场景中"无感知"健康监护的最理想方案','精细手势识别，以及需要高精度空间定位的场景（人形机器人周边感知）'],
+ dev:['多目标场景下的信号分离算法复杂度高，且不同频段（24/60/77GHz）在探测距离、精度和穿透力之间存在权衡取舍，选型需紧密结合具体应用场景'],
+ app:['金属/大型家具反射会产生多径干扰噪声，室内复杂布局环境下的算法鲁棒性仍在持续优化中'],
+ ex:'TI IWR6843（60GHz，兼具手势与生命体征检测），NXP Radar One（24GHz，存在感检测），部分高端养老机器人已集成 60GHz 方案'},
+
+{id:'SEN-PRX-03',name:'电容式接近传感器',sum:'检测靠近物体引起的电场变化，可穿透外壳工作的预接触感知方案',st:'dep',
+ pr:'振荡电路产生稳定电容场，当导电体或高介电常数物体（人手、水）接近感应极板时，改变电容量导致振荡频率/幅度变化并触发输出，感应距离通常为数厘米，可穿透非金属外壳工作。',
+ fn:['不需接触即可感知','可感知非金属导电物体（如水）','可隐藏于外壳内部，不影响外观设计'],
+ role:['预接触感知：在用户即将触摸前提前触发响应，使交互显得更自然生动','液体/水检测等特定场景应用','防水等级要求高的产品中替代物理开关的隐藏式触控方案'],
+ dev:['对大面积金属外壳存在电场屏蔽干扰问题，金属材质占比高的机器人机身需改用其他接近感知方案'],
+ app:['感应距离和灵敏度调校需要针对具体外壳材质和厚度反复标定，通用参数迁移性较弱'],
+ ex:'Semtech SX9324（多通道电容感知），TI FDC2214；多款高端家电无开孔防水触控方案'},
+
+{id:'SEN-PRX-04',name:'单点激光测距模块',sum:'VCSEL（<em>Vertical-Cavity Surface-Emitting Laser，垂直腔面发射激光器</em>）激光 ToF 原理，毫米级精度单点测距的轻量化方案',st:'dep',
+ pr:'VCSEL 发射近红外激光脉冲，单个 SPAD（<em>Single Photon Avalanche Diode，单光子雪崩二极管</em>）探测器测量飞行时间，实现毫米级精度测距，封装体积极小。',
+ fn:['极高测距精度','封装体积极小','低功耗，高频率更新'],
+ role:['充电桩精准对接引导，是自主移动机器人归位充电的常见方案','特定方向精确距离测量，作为其他视觉传感器的补充信息源','机械臂末端执行器的近场精准防碰撞'],
+ dev:['只能测量单一方向的一个点，不构成完整的三维空间感知能力'],
+ app:['需要配合摄像头或超声波等方案协同工作，单独使用信息维度有限'],
+ ex:'ST VL53L1X/VL53L4CX（市场主流方案，科沃斯自用），Garmin LIDAR-Lite v4'},
+],
+
+imu:[
+{id:'SEN-IMU-01',name:'加速度计',sum:'检测三轴线性加速度（含重力分量），是机器人姿态感知的基础传感器',st:'dep',
+ pr:'MEMS 弹簧-质量块结构：外力/加速度导致内部质量块相对位移，通过电容差分检测位移量，换算为加速度值；静止状态下重力分量可用于计算倾斜角。',
+ fn:['三轴线性加速度测量','静止状态下的倾斜角计算','冲击和振动检测'],
+ role:['跌落检测与保护：自由落体特征触发保护性响应','头部/机身姿态感知，识别特定动作手势','步态分析中识别异常模式（如跌倒先兆）'],
+ dev:['运动状态下无法准确单独测量倾斜角（运动加速度与重力分量叠加混淆），需与陀螺仪融合才能获得稳定姿态'],
+ app:['长期使用存在零偏漂移，工业级应用需要定期标定以维持精度'],
+ ex:'Bosch BMI088，ST LSM6DSO；集成于几乎所有消费电子产品和机器人平台'},
+
+{id:'SEN-IMU-02',name:'陀螺仪',sum:'检测三轴角速度的 MEMS 旋转传感器，是机器人姿态稳定控制的关键',st:'dep',
+ pr:'MEMS 谐振结构在旋转时产生科里奥利力（Coriolis force），通过检测该力引起的振动幅度换算角速度；对角速度积分可得旋转角度，但存在累积漂移。',
+ fn:['三轴角速度测量','响应速度快，不受线性加速度直接影响','积分得旋转角度（需与加速度计融合校正漂移）'],
+ role:['双足/多足机器人姿态稳定控制的感知神经中枢，实时反馈躯干倾斜角速度以驱动平衡算法','旋转类动作（头部转动、手臂挥动）的精确感知','摄像头防抖：机器人移动时的图像稳定辅助'],
+ dev:['MEMS 陀螺仪存在温度漂移和积分误差，需要与加速度计/磁力计融合校正才能获得可用精度'],
+ app:['高精度人形机器人在极端场景下可能需要更高等级方案（如光纤陀螺仪 FOG，<em>Fiber Optic Gyroscope，光纤陀螺仪</em>），但成本会显著上升'],
+ ex:'Bosch BMG160，InvenSense MPU-6050（大量机器人平台使用）'},
+
+{id:'SEN-IMU-03',name:'磁力计（电子罗盘）',sum:'检测三轴地磁场强度，提供绝对朝向参考的地磁传感器',st:'dep',
+ pr:'磁阻或霍尔效应传感器检测三轴磁场强度，根据地球磁场矢量计算罗盘朝向，需要校准以消除硬磁和软磁干扰。',
+ fn:['绝对地磁方向检测','三轴磁场强度测量','无累积误差（属于纯测量型，不涉及积分）'],
+ role:['为机器人提供绝对朝向参考，辅助室内地图导航','作为 9 轴 IMU（<em>Inertial Measurement Unit，惯性测量单元</em>）的必要组成部分，抑制陀螺仪的长期漂移'],
+ dev:['室内钢筋结构、大型家电等会显著干扰地磁测量，部署现场通常需要重新校准'],
+ app:['长期使用中磁场环境可能发生变化（如家具重新布置），需要用户或系统定期触发重新校准流程'],
+ ex:'Honeywell HMC5883L，Bosch BMM150；已普遍集成于主流 IMU 组合芯片内部'},
+
+{id:'SEN-IMU-04',name:'IMU 惯性测量单元',sum:'加速度计、陀螺仪（及磁力计）的集成组合传感器，是机器人运动感知的完整基础模块',st:'dep',
+ pr:'将加速度计、陀螺仪（及磁力计，构成 9 轴方案）集成于单一芯片，内置传感器融合算法（<em>DMP，Digital Motion Processor，数字运动处理器</em> 或 <em>AHRS，Attitude and Heading Reference System，姿态与航向参考系统</em>），直接输出稳定的姿态角或四元数。',
+ fn:['完整的六轴或九轴运动状态感知','内置融合算法直接输出稳定姿态，降低主控计算负担','低延迟的实时姿态更新'],
+ role:['人形/多足机器人平衡控制的核心闭环反馈来源','斜面、不平地面等复杂地形上的自主姿态补偿','跌倒检测与自恢复流程的触发依据'],
+ dev:['选型的关键指标是陀螺仪零偏稳定性和温度系数，不同等级芯片的实际表现差异很大，需针对整机精度需求慎重选型'],
+ app:['芯片内置融合算法在极端动态场景（快速跌落、剧烈碰撞）下的输出稳定性仍需结合整机场景专项验证'],
+ ex:'Bosch BNO085/BNO055（内置融合算法，广泛用于消费机器人），Xsens MTi 系列（高精度工业级）'},
+
+{id:'SEN-IMU-05',name:'关节角度编码器',sum:'精确测量关节旋转角度，是运动控制闭环反馈的基础感知元件',st:'par',
+ pr:'光学编码器通过光源、编码盘与光电探测器组合，旋转产生脉冲计数（增量式）或直接输出绝对角度（绝对式）；磁编码器通过磁极对与霍尔阵列实现类似功能，且不易受污染影响。',
+ fn:['关节角度精确测量','高速更新采样','绝对位置型无需每次开机重新归零'],
+ role:['运动控制的精确位置反馈，每个关节（肩/肘/腕/髋/膝/踝）均需要编码器才能实现精确姿态控制','与力矩传感器协同工作，共同构成完整的关节状态感知（位置+力度），支撑阻抗控制算法','手部精细操作的关节级基础感知'],
+ dev:['每台人形机器人通常需要配置十余至数十个编码器，是机器人产业链中国产化替代的关键环节之一，中高精度产品目前仍存在一定进口依赖'],
+ app:['长期高频运动下的机械磨损和信号漂移需要通过自检诊断机制及时发现关节异常（卡滞、磨损）'],
+ ex:'Renishaw RESA 环形磁编码器（头部人形机器人厂商采用），多摩川 TS5700（日系精密方案）'},
+
+{id:'SEN-IMU-06',name:'GPS/GNSS 定位模块',sum:'GPS（<em>Global Positioning System，全球定位系统</em>）/GNSS（<em>Global Navigation Satellite System，全球导航卫星系统</em>）接收卫星信号实现室外绝对地理位置定位',st:'dep',
+ pr:'接收多颗导航卫星信号，通过卫星信号到达时间差三角定位计算地球表面绝对经纬度坐标，普通型精度约数米，配合 RTK（<em>Real-Time Kinematic，实时动态载波相位差分</em>）基站可达厘米级。',
+ fn:['室外绝对地理位置定位','与 IMU 融合提供室外导航的全局参考','RTK 增强方案可实现厘米级精度'],
+ role:['户外服务/巡检/配送机器人的核心室外定位手段','室内外切换场景中作为室外段的定位补充'],
+ dev:['室内及城市高楼密集区域（"城市峡谷"）信号严重衰减或产生多径干扰，定位精度大幅下降甚至完全失效'],
+ app:['普通消费级 GPS 精度不足以支撑机器人级导航需求，需配合 RTK 基站大幅提升精度，但会同步增加部署成本'],
+ ex:'u-blox ZED-F9P（RTK 级方案），普通消费级模组（如 NEO-6M）'},
+
+{id:'SEN-IMU-07',name:'UWB 室内定位模块',sum:'UWB（<em>Ultra-Wideband，超宽带</em>）室内厘米级高精度定位方案，是 GPS 室内失效场景的重要替代',st:'par',
+ pr:'发射纳秒级极窄脉冲的超宽带无线信号，通过飞行时间或到达时间差测量与多个固定基站的距离，三角定位计算室内位置，精度可达十余厘米。',
+ fn:['室内厘米级高精度定位','抗多径干扰能力强于 WiFi/蓝牙定位方案','可支持多机器人协同场景下的相对位置感知'],
+ role:['家庭/商场服务机器人的室内精确定位与导航','光照不良环境下对视觉 SLAM 定位鲁棒性的补充或替代'],
+ dev:['需要预先在环境中部署多个固定基站，属于非即插即用方案，增加了安装和实施成本'],
+ app:['基站密度不足时精度会明显下降，大型开放空间容易出现定位盲区，需要提前进行现场勘测和基站布局规划'],
+ ex:'Decawave/Qorvo DW1000 系列，苹果 U1 芯片（UWB 测向能力）'},
+],
+
+env:[
+{id:'SEN-ENV-01',name:'温湿度传感器',sum:'测量室内温度和相对湿度（<em>RH，Relative Humidity，相对湿度</em>），是触发舒适度感知与智能家居联动的基础环境传感器',st:'dep',
+ pr:'温度检测通常采用 NTC（<em>Negative Temperature Coefficient，负温度系数</em>）热敏电阻，湿度检测采用聚合物电容式原理（吸湿后介电常数变化），集成芯片方案将两者整合并提供数字接口输出。',
+ fn:['温度与湿度双参数同步测量','数字接口输出，直接连接主控芯片','成熟度和成本表现均处于所有传感器类别中的最优区间'],
+ role:['室内舒适度感知，为空调/除湿等设备联动提供判断依据','老年用户中暑/低体温风险的环境侧预警','机器人作为比固定设备更灵活的移动环境监测节点'],
+ dev:['技术成熟度很高，开发难度较低，主要难点在于长期使用后的传感器漂移校准'],
+ app:['安装位置（靠近发热部件、通风不良区域）会影响读数准确性，需要合理的机身内部布局设计'],
+ ex:'Sensirion SHT31/SHT40（精密级），Bosch BME280（温湿度+气压三合一集成方案）'},
+
+{id:'SEN-ENV-02',name:'环境光传感器（ALS）',sum:'ALS（<em>Ambient Light Sensor，环境光传感器</em>）类人眼光谱响应的照度测量传感器，是环境亮度自适应感知的基础器件',st:'dep',
+ pr:'硅光电二极管配合可见光滤光片，模拟人眼光谱响应曲线，输出照度值（勒克斯），部分型号可额外分离测量紫外线和近红外通道。',
+ fn:['可见光照度量化，测量范围宽','响应曲线逼近人眼感知特性','超低功耗，响应速度快'],
+ role:['屏幕/指示灯亮度的自适应调节，提升可读性同时降低功耗','环境光线变化（如夜间灯光关闭）可辅助判断用户作息状态','强光环境检测，用于提前规避受日光干扰的其他视觉传感器（如结构光）'],
+ dev:['技术成熟、成本极低，开发难度很小'],
+ app:['安装位置若被机身结构遮挡会导致测量值失真，需要在结构设计阶段预留合理的光线采集窗口'],
+ ex:'ROHM BH1750FVI（经典方案），AMS TSL2591（高动态范围方案）'},
+
+{id:'SEN-ENV-03',name:'CO₂/VOC 空气质量传感器',sum:'检测室内二氧化碳和 VOC（<em>Volatile Organic Compounds，挥发性有机物</em>），实现空气质量主动感知与健康提醒',st:'par',
+ pr:'CO₂ 检测常用 NDIR（<em>Non-Dispersive Infrared，非分散红外</em>）原理，特定红光波段被 CO₂ 特异吸收，浓度与吸光度正相关；VOC 检测常用 MOX（<em>Metal Oxide Semiconductor，金属氧化物半导体</em>）传感器，气体吸附后导电性发生变化。',
+ fn:['CO₂ 浓度检测','TVOC（<em>Total Volatile Organic Compounds，总挥发性有机物</em>）综合浓度估算','部分芯片可同时提供 CO₂、温湿度多参数集成输出'],
+ role:['空气质量主动提醒，触发开窗通风等健康行为建议','老年/婴幼儿房间的低通风场景预警','联动新风系统或空气净化设备，机器人成为主动健康管理的移动感知节点'],
+ dev:['NDIR 方案精度显著优于 MOX 估算方案，但价格差距较大，选型需在精度和成本间权衡'],
+ app:['MOX 类传感器存在明显的漂移特性，长期使用需要定期重新校准，否则读数会逐渐偏离真实值'],
+ ex:'Sensirion SCD41（光声 CO₂，高精度），Bosch BME688（VOC+温湿+气压四合一集成）'},
+
+{id:'SEN-ENV-04',name:'PM2.5 颗粒物传感器',sum:'PM2.5（<em>Particulate Matter 2.5，细颗粒物，指空气动力学直径小于等于2.5微米的悬浮颗粒物</em>）激光散射法检测，是呼吸道健康守护的关键空气质量指标',st:'par',
+ pr:'激光二极管发射激光束，颗粒物通过时散射光被光电探测器捕获，通过散射光强度和粒子计数计算颗粒物浓度和粒径分布。',
+ fn:['多粒径段（PM1.0/PM2.5/PM10）分组检测','较高浓度分辨率','部分型号可提供完整粒径分布信息'],
+ role:['呼吸道健康预警，超标时建议关窗或启动净化设备','脆弱人群（老年、儿童、呼吸道疾病患者）的专项空气质量守护','联动空气净化设备并反馈净化进度'],
+ dev:['激光光学元件需要定期校准以维持长期测量精度，属于消耗性精密部件'],
+ app:['高湿度环境下水滴容易被误判为颗粒物，导致读数虚高，需要结合温湿度数据进行湿度补偿算法处理'],
+ ex:'Plantower PMS5003（市场占有率最高的方案），Sensirion SPS30（工业级方案）'},
+
+{id:'SEN-ENV-05',name:'气压传感器',sum:'测量大气压力，辅助高度估算与室内外环境判断的轻量化传感器',st:'dep',
+ pr:'MEMS 电容式气压传感：真空密封参考腔与可形变硅膜结构，外部气压变化导致形变从而改变电容量，高精度型号高度分辨率可小于 0.1 米。',
+ fn:['大气压力测量，可换算相对高度','高精度型号具备极细分辨率','超低功耗'],
+ role:['楼层辅助判断，配合运动传感器提高室内定位精度','室内外状态切换判断的辅助信号','天气变化前兆的辅助感知（气压快速变化常预示天气转变）'],
+ dev:['单独使用信息量有限，通常需要与温湿度传感器集成（多合一芯片方案）才能发挥更大价值，好在集成方案几乎不增加额外成本'],
+ app:['高海拔地区的基准气压不同，某些依赖气压的计算（如颗粒物浓度补偿）需要额外的海拔修正'],
+ ex:'Bosch BMP390（精密级方案），BME280（温湿度+气压三合一，已集成于绝大多数智能手机）'},
+],
+
+olf:[
+{id:'SEN-OLF-01',name:'MOX 金属氧化物气体传感器',sum:'MOX（<em>Metal Oxide Semiconductor，金属氧化物半导体</em>）最广泛部署的气体传感技术，用于检测可燃气体和有机挥发物',st:'dep',
+ pr:'金属氧化物薄膜在加热状态下，目标气体分子吸附于传感器表面并发生氧化还原反应，改变表面电阻，不同材料对不同气体具有不同的灵敏度特征。',
+ fn:['可燃气体检测（如甲烷、液化气）','酒精及部分有机挥发物综合检测','低成本，适合规模化集成'],
+ role:['燃气泄漏预警，触发声光报警并联动家属通知或安全阀门','室内异味的综合检测，配合机器学习实现复合气味模式识别'],
+ dev:['开机后需要预热才能正常工作（无法即时使用），且灵敏度随时间存在漂移，需要定期重新校准'],
+ app:['受湿度和环境温度影响较大，实际使用环境的稳定性对精度有明显影响；更适合"阈值报警"用途而非精确浓度定量'],
+ ex:'MQ 系列（成本最低的经典方案），Sensirion SGP40（MOX VOC 指数方案，含信号处理）'},
+
+{id:'SEN-OLF-02',name:'电化学气体传感器',sum:'高精度特定气体检测，实现危险气体的精准预警',st:'par',
+ pr:'目标气体在工作电极发生电化学氧化或还原反应，产生与气体浓度线性相关的法拉第电流，三电极结构（工作极/参比极/对极）实现对特定气体的高选择性。',
+ fn:['对特定气体具有高选择性','线性响应，标定相对简单','常温工作，无需加热，功耗低于 MOX 方案'],
+ role:['一氧化碳（CO）等危险气体的精准检测，是密闭空间气体中毒的关键防线','特定场景（如新装修房间甲醛检测）的专项气体安全监测'],
+ dev:['每种传感器通常只对一种气体具有高精度选择性，实现多气体监测需要并联配置多个独立传感器单元，增加系统复杂度'],
+ app:['工作电极存在消耗性，使用寿命有限（通常一至三年），需要定期更换维护，属于耗材型传感器'],
+ ex:'Alphasense CO-B4（专业级 CO 检测），SPEC Sensors DGS 系列（小型化电化学方案），城市空气质量监测站广泛使用'},
+
+{id:'SEN-OLF-03',name:'电子鼻阵列（e-Nose）',sum:'e-Nose（<em>Electronic Nose，电子鼻</em>）多传感器阵列结合机器学习实现复合气味识别，是面向健康应用的前沿嗅觉感知系统',st:'res',
+ pr:'将多种不同选择性的传感器（MOX/电化学/光学）组成阵列，每只对同一气味给出不同响应，形成多维"气味指纹"，通过机器学习模型对响应向量进行模式分类识别复杂气味。',
+ fn:['识别复合混合气味，而非单一气体成分','机器学习模型可持续训练扩展气味识别数据库','对已知训练气味具备较高的分类准确率'],
+ role:['体味异常的健康预警探索方向（如特定代谢疾病相关的体味变化），目前仍处于医学研究阶段','养老护理场景中的辅助感知探索（如异味识别）'],
+ dev:['多个核心挑战并存：传感器阵列存在明显漂移，需要频繁重新校准；温湿度交叉干扰复杂；训练数据采集成本高昂；气体采样系统增加了整机体积'],
+ app:['消费级产品性能距离实用化仍有明显差距，商业化落地路径尚不清晰，预计需要数年时间才能出现真正可用的消费级方案'],
+ ex:'Alpha MOS HERACLES（商用最成熟方案），Aryballe NeOse Pro（光学嗅觉方案）'},
+
+{id:'SEN-OLF-04',name:'质谱仪接口（科研级）',sum:'GC-MS（<em>Gas Chromatography-Mass Spectrometry，气相色谱-质谱联用</em>）最高精度气体成分分析技术，是医疗科研级嗅觉感知的终极参照方案',st:'res',
+ pr:'气体样本经离子化后按质荷比分离，探测器记录各质荷比离子丰度形成质谱图，用于定性和定量分析；气相色谱联用可先分离混合物再逐一分析。',
+ fn:['极端高灵敏度，可检测极低浓度气体成分','可同时识别数百种气体成分并进行精确定量','是电子鼻阵列"金标准"校准和训练数据的来源'],
+ role:['概念级医疗诊断机器人中的呼气代谢产物分析研究方向','为电子鼻阵列提供精确标定和训练数据，是嗅觉感知技术演进链条的上游支撑环节'],
+ dev:['体积庞大、价格高昂、操作复杂、响应速度慢，与机器人小型化、实时化的需求存在根本性冲突'],
+ app:['消费级应用几乎不具备可行性，主要价值在于勾勒嗅觉感知技术的长期演进方向（如未来可能出现的芯片化微型质谱方案）'],
+ ex:'岛津 GCMS-QP2020，安捷伦 5977B GC/MSD；主要用于医疗机器人前沿研究实验'},
+],
+
+ele:[
+{id:'SEN-ELE-01',name:'电流传感器',sum:'检测电机/关节驱动器实时工作电流，是低成本力感知与运行安全的重要电子防线',st:'dep',
+ pr:'通过霍尔效应或分流电阻检测电机/关节驱动器的实时工作电流，电流大小与负载/受力之间存在正相关关系，可据此反推电机所受的机械负载。',
+ fn:['实时监测各关节电机电流','异常电流（堵转、过载）的快速识别','无需额外传感器即可获得间接的负载估算能力'],
+ role:['基于电机电流-力矩关系模型间接估算关节受力，是低成本人形机器人的力感知替代方案','电机堵转或机械卡死的第一道电子保护机制','碰撞检测的辅助信号源（碰撞瞬间电流会出现突变特征）'],
+ dev:['电流-力矩换算模型受温度、摩擦、齿轮箱效率等非线性因素影响，标定精度存在天花板，远不如直接力矩传感器准确'],
+ app:['高速动态运动场景下电流信号噪声较大，滤波处理会引入检测延迟，难以满足毫秒级安全反应场景的时效性要求'],
+ ex:'低成本人形机器人方案中普遍采用电流估算作为力矩传感器的替代或补充方案'},
+
+{id:'SEN-ELE-02',name:'电压/电池健康监测传感器',sum:'检测电池组电压、电流、温度并估算电量与健康度，保障机器人运行安全与续航体验',st:'dep',
+ pr:'检测电池组各节电压、总电流、温度，结合电池管理系统（<em>BMS，Battery Management System，电池管理系统</em>）算法估算剩余电量（<em>SoC，State of Charge，电荷状态</em>）和健康度（<em>SoH，State of Health，健康状态</em>）。',
+ fn:['实时电量百分比估算','过充/过放/过温保护','电池老化趋势监测'],
+ role:['保障机器人不会在服务或陪伴过程中因电量耗尽而突然断电产生安全风险（如突然倒地）','主动规划返回充电时机，提升续航体验的用户感知','长期使用中的电池寿命管理，降低更换成本'],
+ dev:['锂电池电量估算在动态大电流负载（机器人剧烈运动时的瞬时耗电激增）下误差较大，需要较为复杂的电池模型算法（如卡尔曼滤波电量估算）'],
+ app:['电池老化后额定容量会逐渐衰减，早期标定的电量估算模型需要定期重新校准，否则显示电量会与实际剩余电量出现明显偏差'],
+ ex:'Texas Instruments BQ 系列电量计芯片；广泛应用于各类具身智能机器人的电池管理方案'},
+],
+};
+
+/* ---------- Render ---------- */
+function stBadge(s){
+  if(s==='dep') return '<span class="badge b-dep">已成熟部署</span>';
+  if(s==='par') return '<span class="badge b-par">部分产品部署</span>';
+  return '<span class="badge b-res">探索/研究阶段</span>';
+}
+
+function buildNav(){
+  const nav=document.getElementById('navlist');
+  nav.innerHTML=CATS.map(c=>`
+    <div class="navitem" onclick="location.hash='${c.id}'">
+      <span class="navdot" style="background:${c.acc}"></span>
+      <span>${c.name}</span>
+      <span class="navcount">${D[c.id].length}</span>
+    </div>`).join('');
+}
+
+function buildContent(){
+  const el=document.getElementById('content');
+  let total=0;
+  el.innerHTML=CATS.map(c=>{
+    const items=D[c.id];
+    total+=items.length;
+    const cards=items.map(s=>`
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-id">${s.id}</div>
+            <div class="card-name">${s.name}</div>
+            <div class="card-sum">${s.sum}</div>
+          </div>
+          ${stBadge(s.st)}
+        </div>
+        <div class="card-body">
+          <div class="field full">
+            <div class="f-label" style="color:${c.acc}"><i class="ti ti-atom-2"></i>工作原理</div>
+            <div class="f-text">${s.pr}</div>
+          </div>
+          <div class="field">
+            <div class="f-label" style="color:#3F7D1E"><i class="ti ti-list-check"></i>核心功能</div>
+            <ul class="f-list fn">${s.fn.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="field">
+            <div class="f-label" style="color:#1D6FB8"><i class="ti ti-robot"></i>具身智能中的作用</div>
+            <ul class="f-list role">${s.role.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="field">
+            <div class="f-label" style="color:#C0501F"><i class="ti ti-alert-triangle"></i>开发难点</div>
+            <ul class="f-list dev">${s.dev.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="field">
+            <div class="f-label" style="color:#8A5A0F"><i class="ti ti-tools"></i>应用难点</div>
+            <ul class="f-list app">${s.app.map(x=>`<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="field full">
+            <div class="f-label" style="color:var(--ink-faint)"><i class="ti ti-building-factory-2"></i>代表性方案</div>
+            <div class="ex-row"><i class="ti ti-chip"></i><span>${s.ex}</span></div>
+          </div>
+        </div>
+      </div>`).join('');
+    return `
+      <div class="cat-section" id="${c.id}">
+        <div class="cat-head">
+          <div class="cat-ic" style="background:${c.bg}"><i class="ti ${c.icon}" style="color:${c.acc};font-size:19px"></i></div>
+          <div>
+            <span class="cat-h-title">${c.name}</span>
+            <span class="cat-h-count mono"> / ${c.en} · ${items.length} 种</span>
+          </div>
+        </div>
+        <div class="cat-h-desc">${c.desc}</div>
+        ${cards}
+      </div>`;
+  }).join('');
+  document.getElementById('statSen').textContent=total;
+}
+
+buildNav();
+buildContent();
+
+/* scroll spy for active nav highlight */
+const sections=[...document.querySelectorAll('.cat-section')];
+const navitems=[...document.querySelectorAll('.navitem')];
+window.addEventListener('scroll',()=>{
+  let idx=0;
+  sections.forEach((s,i)=>{ if(s.getBoundingClientRect().top<140) idx=i; });
+  navitems.forEach((n,i)=>n.classList.toggle('active',i===idx));
+},{passive:true});
+</script>
+</body>
+</html>
